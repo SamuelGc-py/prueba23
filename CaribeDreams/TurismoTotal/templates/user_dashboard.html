@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard - TravelExplore{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="card-title mb-2">
+                                <i class="fas fa-user-circle me-2 text-info"></i>
+                                Welcome back, {{ user.username }}!
+                            </h2>
+                            <p class="text-muted mb-0">
+                                Member since {{ user.created_at.strftime('%B %Y') }} • 
+                                Current Plan: <span class="badge {% if user.plan == 'premium' %}bg-info{% else %}bg-secondary{% endif %}">
+                                    {{ user.plan.title() }}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <div class="plan-status">
+                                {% if user.plan == 'premium' %}
+                                    <i class="fas fa-crown fa-2x text-info"></i>
+                                {% else %}
+                                    <i class="fas fa-hiking fa-2x text-secondary"></i>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plan Details -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-star me-2"></i>Your {{ user.plan.title() }} Plan Benefits
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Current Benefits:</h5>
+                            <ul class="list-unstyled">
+                                {% if user.plan == 'premium' %}
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Luxury accommodations</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Private tours & guides</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Premium insurance</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Concierge service</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>VIP experiences</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Flexible cancellation</li>
+                                {% else %}
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Standard accommodations</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Group tours</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Basic insurance</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>24/7 support</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Transportation included</li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            {% if user.plan == 'basic' %}
+                                <div class="upgrade-section">
+                                    <h5 class="mb-3">Upgrade to Premium</h5>
+                                    <p class="text-muted mb-3">Unlock exclusive benefits and luxury experiences!</p>
+                                    <form method="POST" action="{{ url_for('upgrade_plan') }}">
+                                        <input type="hidden" name="plan" value="premium">
+                                        <button type="submit" class="btn btn-info">
+                                            <i class="fas fa-crown me-2"></i>Upgrade to Premium
+                                        </button>
+                                    </form>
+                                </div>
+                            {% else %}
+                                <div class="premium-status">
+                                    <h5 class="text-info mb-3">
+                                        <i class="fas fa-crown me-2"></i>Premium Member
+                                    </h5>
+                                    <p class="text-muted">You're enjoying our highest tier of service with exclusive premium benefits!</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-plane fa-3x text-info mb-3"></i>
+                    <h5>Book New Trip</h5>
+                    <p class="text-muted">Discover new destinations and book your next adventure.</p>
+                    <button class="btn btn-outline-info" disabled>
+                        Coming Soon
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-history fa-3x text-secondary mb-3"></i>
+                    <h5>Trip History</h5>
+                    <p class="text-muted">View your past adventures and travel memories.</p>
+                    <button class="btn btn-outline-secondary" disabled>
+                        Coming Soon
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-cog fa-3x text-muted mb-3"></i>
+                    <h5>Account Settings</h5>
+                    <p class="text-muted">Manage your profile and preferences.</p>
+                    <button class="btn btn-outline-secondary" disabled>
+                        Coming Soon
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

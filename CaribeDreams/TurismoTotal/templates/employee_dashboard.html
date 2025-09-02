@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Dashboard - TravelExplore{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="card-title mb-2">
+                                <i class="fas fa-briefcase me-2"></i>
+                                Employee Dashboard - {{ employee.username }}
+                            </h2>
+                            <p class="mb-0">
+                                Role: <strong>{{ employee.role.title() }}</strong> • 
+                                Employee since {{ employee.created_at.strftime('%B %Y') }}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            {% if employee.role == 'admin' %}
+                                <i class="fas fa-user-shield fa-2x"></i>
+                            {% else %}
+                                <i class="fas fa-user-tie fa-2x"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-users fa-2x text-info mb-2"></i>
+                    <h4>{{ users|length }}</h4>
+                    <p class="text-muted">Total Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-crown fa-2x text-info mb-2"></i>
+                    <h4>{{ users|selectattr('plan', 'equalto', 'premium')|list|length }}</h4>
+                    <p class="text-muted">Premium Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-hiking fa-2x text-secondary mb-2"></i>
+                    <h4>{{ users|selectattr('plan', 'equalto', 'basic')|list|length }}</h4>
+                    <p class="text-muted">Basic Users</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Management -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-users me-2"></i>User Management
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Plan</th>
+                                    <th>Status</th>
+                                    <th>Joined</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users %}
+                                <tr>
+                                    <td>{{ user.id }}</td>
+                                    <td>
+                                        <i class="fas fa-user me-1"></i>{{ user.username }}
+                                    </td>
+                                    <td>{{ user.email }}</td>
+                                    <td>
+                                        <span class="badge {% if user.plan == 'premium' %}bg-info{% else %}bg-secondary{% endif %}">
+                                            {% if user.plan == 'premium' %}
+                                                <i class="fas fa-crown me-1"></i>
+                                            {% else %}
+                                                <i class="fas fa-hiking me-1"></i>
+                                            {% endif %}
+                                            {{ user.plan.title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if user.is_active %}bg-success{% else %}bg-danger{% endif %}">
+                                            {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                                        </span>
+                                    </td>
+                                    <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Management (Admin Only) -->
+    {% if employee.role == 'admin' and employees %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-shield me-2"></i>Employee Management (Admin Only)
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Joined</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for emp in employees %}
+                                <tr>
+                                    <td>{{ emp.id }}</td>
+                                    <td>
+                                        {% if emp.role == 'admin' %}
+                                            <i class="fas fa-user-shield me-1 text-danger"></i>
+                                        {% else %}
+                                            <i class="fas fa-user-tie me-1 text-warning"></i>
+                                        {% endif %}
+                                        {{ emp.username }}
+                                    </td>
+                                    <td>{{ emp.email }}</td>
+                                    <td>
+                                        <span class="badge {% if emp.role == 'admin' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                            {{ emp.role.title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if emp.is_active %}bg-success{% else %}bg-danger{% endif %}">
+                                            {% if emp.is_active %}Active{% else %}Inactive{% endif %}
+                                        </span>
+                                    </td>
+                                    <td>{{ emp.created_at.strftime('%Y-%m-%d') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-3x text-info mb-3"></i>
+                    <h5>Analytics</h5>
+                    <p class="text-muted">View detailed reports and analytics.</p>
+                    <button class="btn btn-outline-info" disabled>
+                        Coming Soon
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-plus-circle fa-3x text-success mb-3"></i>
+                    <h5>Add Content</h5>
+                    <p class="text-muted">Create new tours and destinations.</p>
+                    <button class="btn btn-outline-success" disabled>
+                        Coming Soon
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-cogs fa-3x text-secondary mb-3"></i>
+                    <h5>System Settings</h5>
+                    <p class="text-muted">Configure system preferences.</p>
+                    <button class="btn btn-outline-secondary" disabled>
+                        Coming Soon
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

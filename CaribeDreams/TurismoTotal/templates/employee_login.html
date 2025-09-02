@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Login - TravelExplore{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card mt-5">
+                <div class="card-header text-center py-4 bg-warning text-dark">
+                    <h3 class="mb-0">
+                        <i class="fas fa-briefcase me-2"></i>Employee Login
+                    </h3>
+                    <p class="mb-0">Access the employee management system</p>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info mb-4">
+                        <small>
+                            <i class="fas fa-info-circle me-1"></i>
+                            Default admin credentials: <strong>admin</strong> / <strong>admin123</strong>
+                        </small>
+                    </div>
+                    
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Employee Username</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-id-badge"></i>
+                                </span>
+                                <input type="text" class="form-control" id="username" name="username" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-key"></i>
+                                </span>
+                                <input type="password" class="form-control" id="password" name="password" required>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-warning w-100 mb-3 text-dark fw-bold">
+                            <i class="fas fa-sign-in-alt me-2"></i>Employee Login
+                        </button>
+                    </form>
+                    
+                    <div class="text-center">
+                        <p class="mb-0">
+                            <a href="{{ url_for('login') }}" class="text-muted text-decoration-none">
+                                <i class="fas fa-user me-1"></i>User Login
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

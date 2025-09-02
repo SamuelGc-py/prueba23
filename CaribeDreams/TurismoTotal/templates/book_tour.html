@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block title %}Reserve {{ tour.name }} - Caribe Dreams{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Tour Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('tours') }}">Tours</a></li>
+                    <li class="breadcrumb-item active">Reserve {{ tour.name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Tour Info & Route Image -->
+    <div class="row mb-5">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-info text-dark">
+                    <h3 class="mb-0">
+                        <i class="fas fa-map-marked-alt me-2"></i>{{ tour.name }}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ tour.description }}</p>
+                    <div class="tour-details">
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="fas fa-calendar-alt text-info me-2"></i>
+                                <strong>Duration:</strong> {{ tour.duration_days }} days
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-dollar-sign text-success me-2"></i>
+                                <strong>Price:</strong> ${{ "%.2f"|format(tour.price) }} per person
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-users text-warning me-2"></i>
+                                <strong>Max Capacity:</strong> {{ tour.max_capacity }} people
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-star text-info me-2"></i>
+                                <strong>Required Plan:</strong>
+                                <span class="badge {% if tour.plan_required == 'premium' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                    {{ tour.plan_required.title() }}
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-secondary">
+                    <h4 class="mb-0">
+                        <i class="fas fa-route me-2"></i>Tour Route
+                    </h4>
+                </div>
+                <div class="card-body p-0">
+                    {% if tour.route_image_url %}
+                        <img src="{{ tour.route_image_url }}"
+                             class="img-fluid w-100"
+                             alt="Route of {{ tour.name }}"
+                             style="height: 300px; object-fit: cover;">
+                    {% else %}
+                        <div class="text-center py-5 bg-light">
+                            <i class="fas fa-map fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Route image not available</p>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        This image shows the approximate route we will follow during the tour
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white text-center">
+                    <h3 class="mb-0">
+                        <i class="fas fa-calendar-check me-2"></i>Booking Form
+                    </h3>
+                    <p class="mb-0 mt-2">Complete the information to confirm your reservation</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" id="bookingForm">
+                        <!-- Document Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="fas fa-id-card me-2 text-info"></i>Customer Information
+                                </h5>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="document_type" class="form-label">Document Type *</label>
+                                <select class="form-select" id="document_type" name="document_type" required>
+                                    <option value="">Select...</option>
+                                    <option value="cedula">Citizenship ID</option>
+                                    <option value="cedula_extranjeria">Foreigner ID</option>
+                                    <option value="pasaporte">Passport</option>
+                                    <option value="tarjeta_identidad">Identity Card</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="document_number" class="form-label">Document Number *</label>
+                                <input type="text" class="form-control" id="document_number" name="document_number"
+                                       placeholder="E.g., 12345678" required>
+                            </div>
+                        </div>
+
+                        <!-- Booking Details -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="fas fa-calendar-alt me-2 text-success"></i>Booking Details
+                                </h5>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="booking_date" class="form-label">Tour Date *</label>
+                                <input type="date" class="form-control" id="booking_date" name="booking_date" required>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="booking_time" class="form-label">Start Time *</label>
+                                <select class="form-select" id="booking_time" name="booking_time" required>
+                                    <option value="">Select time...</option>
+                                    <option value="06:00">06:00 AM</option>
+                                    <option value="08:00">08:00 AM</option>
+                                    <option value="10:00">10:00 AM</option>
+                                    <option value="14:00">02:00 PM</option>
+                                    <option value="16:00">04:00 PM</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="participants" class="form-label">Number of Participants *</label>
+                                <select class="form-select" id="participants" name="participants" required>
+                                    <option value="1">1 person</option>
+                                    <option value="2">2 people</option>
+                                    <option value="3">3 people</option>
+                                    <option value="4">4 people</option>
+                                    <option value="5">5 people</option>
+                                    <option value="6">6 people</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Availability Check -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div id="availability-result" class="alert" style="display: none;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Price Summary -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <i class="fas fa-calculator me-2 text-success"></i>Price Summary
+                                        </h5>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <p class="mb-1">Price per person: <strong>${{ "%.2f"|format(tour.price) }}</strong></p>
+                                                <p class="mb-1">Number of participants: <span id="participant-count">1</span></p>
+                                            </div>
+                                            <div class="col-md-6 text-md-end">
+                                                <h4 class="text-success mb-0">
+                                                    Total: $<span id="total-price">{{ "%.2f"|format(tour.price) }}</span>
+                                                </h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Terms and Submit -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="terms" required>
+                                    <label class="form-check-label" for="terms">
+                                        I accept the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">terms and conditions</a> of the service *
+                                    </label>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
+                                        <i class="fas fa-check-circle me-2"></i>Confirm Reservation
+                                    </button>
+                                    <a href="{{ url_for('tours') }}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left me-2"></i>Back to Tours
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Terms Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Terms and Conditions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>1. Reservation Policy</h6>
+                <p>Reservations must be made at least 24 hours in advance.</p>
+
+                <h6>2. Cancellation Policy</h6>
+                <p>Cancellations must be notified 48 hours before the tour for a full refund.</p>
+
+                <h6>3. Tour Conditions</h6>
+                <p>Tours are subject to weather conditions and guide availability.</p>
+
+                <h6>4. Liability</h6>
+                <p>Caribe Dreams is not responsible for personal loss or damage during the tour.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Set minimum date to tomorrow
+document.addEventListener('DOMContentLoaded', function() {
+    const dateInput = document.getElementById('booking_date');
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const minDate = tomorrow.toISOString().split('T')[0];
+    dateInput.min = minDate;
+});
+
+// Price calculation
+document.getElementById('participants').addEventListener('change', function() {
+    const participants = parseInt(this.value);
+    const pricePerPerson = {{ tour.price }};
+    const totalPrice = participants * pricePerPerson;
+
+    document.getElementById('participant-count').textContent = participants;
+    document.getElementById('total-price').textContent = totalPrice.toFixed(2);
+});
+
+// Availability check
+function checkAvailability() {
+    const date = document.getElementById('booking_date').value;
+    const time = document.getElementById('booking_time').value;
+    const participants = document.getElementById('participants').value;
+
+    if (date && time && participants) {
+        const resultDiv = document.getElementById('availability-result');
+        resultDiv.style.display = 'block';
+        resultDiv.className = 'alert alert-info';
+        resultDiv.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Checking availability...';
+
+        // Simulate availability check with capacity validation
+        setTimeout(() => {
+            const maxCapacity = {{ tour.max_capacity }};
+            const requestedParticipants = parseInt(participants);
+
+            // Random existing bookings (0 to 80% of capacity)
+            const existingBookings = Math.floor(Math.random() * (maxCapacity * 0.8));
+            const availableSpots = maxCapacity - existingBookings;
+
+            if (requestedParticipants <= availableSpots) {
+                resultDiv.className = 'alert alert-success';
+                resultDiv.innerHTML = `<i class="fas fa-check-circle me-2"></i>Availability confirmed! ${availableSpots} spots available. You can proceed with the reservation.`;
+                document.getElementById('submitBtn').disabled = false;
+            } else {
+                resultDiv.className = 'alert alert-warning';
+                resultDiv.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>We're sorry, there are only ${availableSpots} spots available for that date and time. Please adjust the number of participants.`;
+                document.getElementById('submitBtn').disabled = true;
+            }
+        }, 1500);
+    }
+}
+
+document.getElementById('booking_date').addEventListener('change', checkAvailability);
+document.getElementById('booking_time').addEventListener('change', checkAvailability);
+document.getElementById('participants').addEventListener('change', checkAvailability);
+
+// Form validation
+document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+    submitBtn.disabled = true;
+});
+</script>
+{% endblock %}
